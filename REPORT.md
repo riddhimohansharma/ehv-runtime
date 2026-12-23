@@ -2,10 +2,10 @@
 
 **Date**: 2026-05-30
 **Artifact Version**: v2.0.0
-**Environment**: macOS (aarch64), Python 3.12, AMD SEV-SNP (Modelled)
+**Environment**: macOS (aarch64), Python 3.12. AMD SEV-SNP figures in Experiment 3 are **simulated**, not measured.
 
 ## 📋 Executive Summary
-This report documents the empirical verification of **Sub-millisecond Formal Constraints (SMFD)** using the EHV reference implementation. The results confirm that token-level Grammar-Constrained Decoding (GCD) logits masking and policy enforcement add negligible overhead while ensuring 100% compliance.
+This report documents tests of **Sub-millisecond Formal Constraints (SMFD)** on the EHV reference implementation. Experiments 1–2 are measured on a laptop CPU with the simulated TEE; Experiment 3 is simulated. In these runs, the Python PEP added under 0.035 ms per decision at p99, and every scripted non-compliant action was denied or masked. These results cover the scripted scenarios only; they are not a compliance guarantee for other policies, models or hardware.
 
 ## 🔬 Experiment 1: Clinical Safety Invariant (GCD)
 **Scenario**: Pediatric Oncology Vincristine Dosage (FDA PCCP Update).
@@ -18,7 +18,7 @@ The JIT compiler applies a compiled DFA grammar to restrict token generation.
 | Post-Update | Generate "1.5" (Unsafe) | **MASKED** | Token logit set to $-\infty$ |
 | Post-Update | Prescribe 1.0 mg/m2 | **DENIED** | **~0.015 ms** |
 
-**Conclusion**: The safety invariant was enforced at the token level before sampling and validated at the JIT PEP wrapper. Non-compliant actions were unreachable in the verified bounded model.
+**Conclusion**: In this scenario the unsafe dose was masked at the token level before sampling and denied at the JIT PEP wrapper. Separately, the TLA+ model shows non-compliant actions are unreachable within its bounded configuration (see below); the Python run is consistent with, not proven by, that model.
 
 ## 📊 Experiment 2: Enforcement Overhead (10,000 Iterations)
 Measured execution overhead of the JIT PEP decorator using `bench/measure_enforcement.py`.
@@ -31,10 +31,10 @@ Measured execution overhead of the JIT PEP decorator using `bench/measure_enforc
 | **P99** | 0.0275 ms | 0.0271 ms | 0.0323 ms |
 
 **Threshold**: < 1.000 ms  
-**Status**: **PASSED** (Actual PEP overhead is < 0.035 ms in all percentiles).
+**Status**: **PASSED** on this machine (measured PEP overhead < 0.035 ms at every reported percentile; simulated-TEE latency disabled, no network).
 
 ## 🚀 Experiment 3: SEV-SNP Simulated Pipeline Performance
-Modeled end-to-end token generation performance under five workload scenarios (using `bench/sev_snp_benchmark.py`).
+**Simulated, not measured.** `bench/sev_snp_benchmark.py --mode simulated` draws each stage from a Gaussian (seed 7) around hand-set means for five scenarios. No SEV-SNP hardware was used; the throughput column is derived from these simulated totals.
 
 | Scenario | Description | Baseline | GCD Mask | Attestation | Update | Total Latency | Throughput |
 |:---|:---|:---|:---|:---|:---|:---|:---|
@@ -49,13 +49,13 @@ Modeled end-to-end token generation performance under five workload scenarios (u
 - **Mean Throughput**: 1349.18 tokens/sec
 
 ### Visual Performance Analysis
-Here are the simulated latency and throughput profiles across all five workload scenarios:
+Simulated (not measured) latency and throughput profiles across the five scenarios:
 
 ![Latency Projections](bench/output/latency_plot.png)
 ![Throughput Projections](bench/output/throughput_plot.png)
 
 ## 🧠 Formal Methods Alignment
-The execution path observed in these experiments aligns 100% with the **TLA+ model checking results** (1,738 states generated, 324 distinct states found, 0 violations at depth 8). The `EHV.tla` specification correctly predicted the "Deny-on-Update" behavior observed in the Clinical Safety experiment.
+TLA+ v3 model (`EHV.tla`, `EHV.cfg`: `MaxPolicyVersion = 3`, `MaxDose = 3`) with policy-dependent safety, decide/execute binding, rollback attempts, and four mutant configs (`EHV_mut_*.cfg`) that each disable one check. TLC re-run pending (the earlier v2 run: 324 distinct states, no violation, but its invariant did not depend on policy). The "Deny-on-Update" behaviour in Experiment 1 matches the model's `Enforce` action, but there is no refinement mapping between `EHV.tla` and the Python engine, so this is a qualitative match, not a proof about the code. Unbounded (TLAPS) verification is future work.
 
 ---
-*Verified by EHV Governance Engine | Riddhi Mohan Sharma*
+*Riddhi Mohan Sharma*

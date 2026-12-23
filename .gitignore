@@ -9,3 +9,6 @@ data/
 
 # Ignore state store health bin
 data/state_store.db/mem*health.bin
+
+# Mock dry-run outputs are not findings; never publish them
+bench/output/tdsc_mock/

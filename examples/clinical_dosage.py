@@ -44,7 +44,7 @@ def run_simulation():
         print(f"Result: {res}")
     except GovernanceError as e:
         print(f"REJECTED: {e}")
-        print("Proof: Non-compliant actions are computationally unreachable.")
+        print("Denied by the PEP: the updated limit was enforced at runtime.")
 
     print("\n--- GBOM (Governance Bill of Materials) ---")
     from ehv.compiler.gbom import global_gbom_log

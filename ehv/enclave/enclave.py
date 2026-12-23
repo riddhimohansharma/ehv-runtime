@@ -5,9 +5,18 @@ import base64
 import hmac
 from multiprocessing import shared_memory
 
+
+class AttestationUnavailable(ConnectionError):
+    """The attestation verifier cannot be reached (network partition)."""
+
+
 class Enclave:
     """
-    Simulates a Trusted Execution Environment (TEE) like Intel SGX / TDX.
+    SIMULATED Trusted Execution Environment (no SGX / TDX / SEV-SNP calls).
+    While connected, attest() returns VALID with a fixed measurement string.
+    After partition() (the engine's invalidate_epoch()), attest() raises
+    AttestationUnavailable until restore_connectivity(), mirroring TLA+
+    EpochRefresh, which needs networkState = CONNECTED.
     Uses Python's SharedMemory to simulate isolated enclave memory accessible
     by the PEP JIT compiler.
     
@@ -24,6 +33,7 @@ class Enclave:
         self.secret_key = b"simulate_hardware_root_key"
         self.simulate_latency = simulate_latency
         self._attestation_count = 0
+        self.connected = True
         
         try:
             self.shm = shared_memory.SharedMemory(
@@ -37,9 +47,12 @@ class Enclave:
         Writes the validated policy hash into the isolated shared memory buffer.
         Returns attestation report with status.
         """
+        if not self.connected:
+            raise AttestationUnavailable(
+                "attestation verifier unreachable (network partition)")
         if self.simulate_latency:
             time.sleep(0.2)
-        
+
         self._attestation_count += 1
         
         # Write hash to shared memory (padded to 64 bytes for SHA-256 hex)
@@ -54,6 +67,14 @@ class Enclave:
             "hardware": "Simulated-TEE",
             "measurement": "sevsnp:mrenclave:def456f81d4fae7dec11d0a76500a0c9"
         }
+
+    def partition(self):
+        """Simulates loss of connectivity to the attestation verifier."""
+        self.connected = False
+
+    def restore_connectivity(self):
+        """Simulates recovery; the next attest() can succeed again."""
+        self.connected = True
 
     def invalidate(self):
         """

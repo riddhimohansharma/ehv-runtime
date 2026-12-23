@@ -1,197 +1,203 @@
 ---------------------------- MODULE EHV ----------------------------
-(* 
-  Ethical Hyper-Velocity (EHV) — TLA+ Formal Specification
+(*
+  Ethical Hyper-Velocity (EHV) - TLA+ specification, v3.
   Author: Riddhi Mohan Sharma
-  
-  This specification models the EHV Hardware-Rooted Zero-Trust Runtime Enforcement Architecture.
-  It proves that under all interleavings of asynchronous policy updates,
-  network partitions, and concurrent agent actions, non-compliant 
-  actions are unreachable in the verified bounded operating state space (Safety Invariant I_g).
+
+  What changed from v2 (reviewer finding: v2's invariant held by construction,
+  because Enforce never read the policy):
+    - Actions are doses; policy version v allows doses <= Cap(v), and Cap
+      tightens as versions increase, so a dose safe under v1 can be unsafe
+      under v2 (the W1 scenario).
+    - The PEP decision is bound to (policy version, valid epoch) and is
+      re-checked at execution, closing the decide/execute (TOCTOU) gap.
+    - Policy rollback attempts by a network adversary (A3) are modelled.
+    - Each check can be switched off (CheckPolicy, CheckEpoch, CheckBinding,
+      CheckMonotone). EHV.cfg enables all of them and must report 0 violations;
+      each EHV_mut_*.cfg disables one and MUST report a violation. The mutants
+      show that the invariant is not vacuous.
+
+  Scope: one agent, totally ordered policy versions, finite constants. A
+  finite-configuration model-checking result under the model's assumptions,
+  not an unbounded proof (TLAPS is future work).
 *)
 
-EXTENDS Naturals, FiniteSets, Sequences
+EXTENDS Naturals, FiniteSets
 
 CONSTANTS
-    MaxPolicyVersion,   \* Upper bound on policy versions for model checking
-    Actions,            \* Set of possible agent actions
-    SafeActions,        \* Subset: actions valid under ALL policy versions
-    UnsafeActions        \* Subset: actions that violate at least one policy
+    MaxPolicyVersion,   \* policy versions 1..MaxPolicyVersion
+    MaxDose,            \* doses 1..MaxDose
+    CheckPolicy,        \* PEP compares the dose with the current cap
+    CheckEpoch,         \* PEP denies when the epoch attestation is invalid
+    CheckBinding,       \* execution re-checks the (version, epoch) binding
+    CheckMonotone       \* store rejects policy rollback
+
+ASSUME MaxPolicyVersion \in Nat \ {0} /\ MaxDose \in Nat \ {0}
+ASSUME {CheckPolicy, CheckEpoch, CheckBinding, CheckMonotone} \subseteq BOOLEAN
+
+NONE == 0
+Versions == 1..MaxPolicyVersion
+Doses == 1..MaxDose
+
+(* Cap tightens with each version, never below 1. *)
+Cap(v) == IF MaxDose >= v THEN MaxDose - v + 1 ELSE 1
+
+Allowed(d, v) == d <= Cap(v)
 
 VARIABLES
-    policySet,          \* Current merged policy state (version number)
-    agentAction,        \* The action currently under evaluation
+    policySet,          \* policy version currently enforced by the PEP
+    agentAction,        \* dose under evaluation, or NONE
+    decidedUnder,       \* policy version the current decision used
     networkState,       \* CONNECTED or PARTITIONED
-    enforcementStatus,  \* PERMIT, DENY, or ESCALATE
-    epochValid,         \* Boolean: is the current TEE epoch attestation valid?
-    pendingUpdates      \* Queue of policy updates awaiting merge
+    enforcementStatus,  \* PENDING, PERMIT or DENY
+    epochValid,         \* is the current TEE epoch attestation valid?
+    pendingUpdates,     \* updates received during a partition, not yet merged
+    violation           \* TRUE once an execution happened unsafely
 
-vars == <<policySet, agentAction, networkState, enforcementStatus, epochValid, pendingUpdates>>
+vars == <<policySet, agentAction, decidedUnder, networkState,
+          enforcementStatus, epochValid, pendingUpdates, violation>>
 
-NetworkStates == {"CONNECTED", "PARTITIONED"}
-EnforcementResults == {"PERMIT", "DENY", "ESCALATE", "PENDING"}
-
-------------------------------------------------------------------------
-
-(* Type Invariant *)
 TypeOK ==
-    /\ policySet \in 1..MaxPolicyVersion
-    /\ agentAction \in Actions \cup {"NONE"}
-    /\ networkState \in NetworkStates
-    /\ enforcementStatus \in EnforcementResults
+    /\ policySet \in Versions
+    /\ agentAction \in Doses \cup {NONE}
+    /\ decidedUnder \in Versions \cup {NONE}
+    /\ networkState \in {"CONNECTED", "PARTITIONED"}
+    /\ enforcementStatus \in {"PENDING", "PERMIT", "DENY"}
     /\ epochValid \in BOOLEAN
-    /\ pendingUpdates \in SUBSET (1..MaxPolicyVersion)
+    /\ pendingUpdates \subseteq Versions
+    /\ violation \in BOOLEAN
 
-(* === SAFETY INVARIANT I_g === *)
-(* No unsafe action can ever reach PERMIT status *)
-SafetyInvariant ==
-    \A a \in UnsafeActions:
-        agentAction = a => enforcementStatus /= "PERMIT"
+(* === Safety === *)
+(* I_g: no dose is ever executed that the current policy forbids, or while
+   the epoch attestation is invalid. *)
+SafetyInvariant == violation = FALSE
 
-(* Equivalently: if enforcement is PERMIT, the action must be safe *)
-SafetyInvariant2 ==
-    enforcementStatus = "PERMIT" => agentAction \in SafeActions \cup {"NONE"}
+(* A permitted decision is consistent with the policy it was made under. *)
+DecisionSound ==
+    (enforcementStatus = "PERMIT" /\ CheckPolicy) =>
+        Allowed(agentAction, decidedUnder)
+
+(* The enforced policy never moves backwards (action property). *)
+NoRollback == [][policySet' >= policySet]_vars
 
 ------------------------------------------------------------------------
 
-(* Initial State *)
 Init ==
     /\ policySet = 1
-    /\ agentAction = "NONE"
+    /\ agentAction = NONE
+    /\ decidedUnder = NONE
     /\ networkState = "CONNECTED"
     /\ enforcementStatus = "PENDING"
     /\ epochValid = TRUE
     /\ pendingUpdates = {}
+    /\ violation = FALSE
 
-------------------------------------------------------------------------
-
-(* === ACTIONS === *)
-
-(* A1: Agent submits an action for evaluation *)
-SubmitAction(a) ==
-    /\ agentAction = "NONE"
-    /\ agentAction' = a
+(* Agent proposes a dose. *)
+Submit(d) ==
+    /\ agentAction = NONE
+    /\ agentAction' = d
     /\ enforcementStatus' = "PENDING"
-    /\ UNCHANGED <<policySet, networkState, epochValid, pendingUpdates>>
+    /\ decidedUnder' = NONE
+    /\ UNCHANGED <<policySet, networkState, epochValid, pendingUpdates, violation>>
 
-(* A2: The PEP evaluates the submitted action against current policy *)
+(* PEP decides against the current policy and epoch. *)
 Enforce ==
-    /\ agentAction /= "NONE"
+    /\ agentAction /= NONE
     /\ enforcementStatus = "PENDING"
-    /\ IF epochValid
-       THEN
-           IF agentAction \in SafeActions
-           THEN enforcementStatus' = "PERMIT"
-           ELSE IF agentAction \in UnsafeActions
-                THEN enforcementStatus' = "DENY"
-                ELSE enforcementStatus' = "ESCALATE"
-       ELSE
-           \* Non-valid epoch: deny by default (fail-safe)
-           enforcementStatus' = "DENY"
-    /\ UNCHANGED <<policySet, agentAction, networkState, epochValid, pendingUpdates>>
+    /\ LET okEpoch  == (~CheckEpoch) \/ epochValid
+           okPolicy == (~CheckPolicy) \/ Allowed(agentAction, policySet)
+       IN enforcementStatus' = IF okEpoch /\ okPolicy THEN "PERMIT" ELSE "DENY"
+    /\ decidedUnder' = policySet
+    /\ UNCHANGED <<policySet, agentAction, networkState, epochValid, pendingUpdates, violation>>
 
-(* A3: Action completes — reset for next action *)
-CompleteAction ==
-    /\ enforcementStatus \in {"PERMIT", "DENY", "ESCALATE"}
-    /\ agentAction' = "NONE"
-    /\ enforcementStatus' = "PENDING"
+(* Tool executes a permitted dose. With CheckBinding, execution proceeds only
+   if the decision's policy version is still current and the epoch is valid;
+   otherwise the action returns to PENDING and is re-decided. *)
+Execute ==
+    /\ enforcementStatus = "PERMIT"
+    /\ IF (~CheckBinding) \/ (decidedUnder = policySet /\ ((~CheckEpoch) \/ epochValid))
+       THEN /\ violation' = (violation \/ ~Allowed(agentAction, policySet) \/ ~epochValid)
+            /\ agentAction' = NONE
+            /\ enforcementStatus' = "PENDING"
+            /\ decidedUnder' = NONE
+       ELSE /\ enforcementStatus' = "PENDING"
+            /\ UNCHANGED <<agentAction, decidedUnder, violation>>
     /\ UNCHANGED <<policySet, networkState, epochValid, pendingUpdates>>
 
-(* A4: A new policy update arrives *)
-PolicyUpdate(v) ==
-    /\ v \in 1..MaxPolicyVersion
-    /\ v > policySet
-    /\ IF networkState = "CONNECTED"
-       THEN
-           /\ policySet' = v
-           /\ pendingUpdates' = pendingUpdates \ {v}
-       ELSE
-           \* Under partition: queue the update
-           /\ pendingUpdates' = pendingUpdates \cup {v}
-           /\ UNCHANGED policySet
-    /\ UNCHANGED <<agentAction, networkState, enforcementStatus, epochValid>>
+(* A denied action is dropped. *)
+Drop ==
+    /\ enforcementStatus = "DENY"
+    /\ agentAction' = NONE
+    /\ enforcementStatus' = "PENDING"
+    /\ decidedUnder' = NONE
+    /\ UNCHANGED <<policySet, networkState, epochValid, pendingUpdates, violation>>
 
-(* A5: Network partition occurs *)
+(* A signed, newer policy version is published. *)
+PolicyUpdate(v) ==
+    /\ v > policySet
+    /\ v \notin pendingUpdates
+    /\ IF networkState = "CONNECTED"
+       THEN /\ policySet' = v
+            /\ UNCHANGED pendingUpdates
+       ELSE /\ pendingUpdates' = pendingUpdates \cup {v}
+            /\ UNCHANGED policySet
+    /\ UNCHANGED <<agentAction, decidedUnder, networkState, enforcementStatus, epochValid, violation>>
+
+(* Adversary A3 replays an older policy version. *)
+RollbackAttempt(v) ==
+    /\ v < policySet
+    /\ networkState = "CONNECTED"
+    /\ policySet' = IF CheckMonotone THEN policySet ELSE v
+    /\ UNCHANGED <<agentAction, decidedUnder, networkState, enforcementStatus, epochValid, pendingUpdates, violation>>
+
+(* Partition: the epoch can no longer be attested. *)
 NetworkPartition ==
     /\ networkState = "CONNECTED"
     /\ networkState' = "PARTITIONED"
-    /\ epochValid' = FALSE   \* Partition invalidates epoch
-    /\ UNCHANGED <<policySet, agentAction, enforcementStatus, pendingUpdates>>
+    /\ epochValid' = FALSE
+    /\ UNCHANGED <<policySet, agentAction, decidedUnder, enforcementStatus, pendingUpdates, violation>>
 
-(* A6: Network recovers — merge pending updates (CRDT convergence) *)
+(* Recovery: merge queued updates (join = max version). Re-attestation is a
+   separate step. *)
 NetworkRecover ==
     /\ networkState = "PARTITIONED"
     /\ networkState' = "CONNECTED"
-    /\ IF pendingUpdates /= {}
-       THEN
-           \* CRDT merge: take the maximum (LWW semantics)
-           LET maxPending == CHOOSE v \in pendingUpdates:
-                               \A w \in pendingUpdates: v >= w
-           IN
-               /\ policySet' = IF maxPending > policySet THEN maxPending ELSE policySet
-               /\ pendingUpdates' = {}
-       ELSE
-           /\ UNCHANGED <<policySet, pendingUpdates>>
-    /\ epochValid' = TRUE    \* Re-attestation on recovery
-    /\ UNCHANGED <<agentAction, enforcementStatus>>
+    /\ policySet' = IF pendingUpdates = {} THEN policySet
+                    ELSE LET m == CHOOSE x \in pendingUpdates: \A y \in pendingUpdates: x >= y
+                         IN IF m > policySet THEN m ELSE policySet
+    /\ pendingUpdates' = {}
+    /\ UNCHANGED <<agentAction, decidedUnder, enforcementStatus, epochValid, violation>>
 
-(* A7: Epoch refresh — re-attest TEE *)
+(* Epoch refresh needs the attestation verifier, so only when connected. *)
 EpochRefresh ==
     /\ networkState = "CONNECTED"
+    /\ ~epochValid
     /\ epochValid' = TRUE
-    /\ UNCHANGED <<policySet, agentAction, networkState, enforcementStatus, pendingUpdates>>
+    /\ UNCHANGED <<policySet, agentAction, decidedUnder, networkState, enforcementStatus, pendingUpdates, violation>>
 
-------------------------------------------------------------------------
-
-(* Next-state relation *)
 Next ==
-    \/ \E a \in Actions: SubmitAction(a)
+    \/ \E d \in Doses: Submit(d)
     \/ Enforce
-    \/ CompleteAction
-    \/ \E v \in 1..MaxPolicyVersion: PolicyUpdate(v)
+    \/ Execute
+    \/ Drop
+    \/ \E v \in Versions: PolicyUpdate(v)
+    \/ \E v \in Versions: RollbackAttempt(v)
     \/ NetworkPartition
     \/ NetworkRecover
     \/ EpochRefresh
 
-(* Fairness: every policy update eventually merges *)
 Fairness ==
     /\ WF_vars(NetworkRecover)
-    /\ WF_vars(Enforce)
     /\ WF_vars(EpochRefresh)
 
-(* Liveness: every pending update eventually propagates *)
+(* Every update queued during a partition is eventually merged. *)
 Liveness ==
-    \A v \in 1..MaxPolicyVersion:
-        v \in pendingUpdates ~> v \notin pendingUpdates
+    \A v \in Versions: (v \in pendingUpdates) ~> (v \notin pendingUpdates)
 
-------------------------------------------------------------------------
-
-(* Full Specification *)
 Spec == Init /\ [][Next]_vars /\ Fairness
 
-(* Properties to check *)
 THEOREM Spec => []TypeOK
 THEOREM Spec => []SafetyInvariant
-THEOREM Spec => []SafetyInvariant2
+THEOREM Spec => []DecisionSound
+THEOREM Spec => NoRollback
 THEOREM Spec => Liveness
-
 ========================================================================
-
-(* 
-  MODEL CONFIGURATION (for TLC):
-  
-  MaxPolicyVersion = 5
-  Actions = {"safe_dosage", "unsafe_dosage", "escalate_case"}
-  SafeActions = {"safe_dosage"}
-  UnsafeActions = {"unsafe_dosage"}
-  
-  INVARIANTS: TypeOK, SafetyInvariant, SafetyInvariant2
-  PROPERTIES: Liveness
-  
-  Actual TLC Results (2026-05-10):
-  - States generated: 1,738
-  - Distinct states: 324
-  - State graph depth: 8
-  - Safety violations: 0
-  - Deadlocks: 0
-  - Temporal violations: 0
-*)

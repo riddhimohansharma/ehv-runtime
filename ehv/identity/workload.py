@@ -1,6 +1,7 @@
 """
 Workload Identity Model (SPIFFE/SPIRE SVID Stub)
-v2 identity validation model
+In-memory data structures only: no X.509/JWT SVIDs, no SPIRE agent, and not
+wired into the PEP engine.
 """
 
 import time

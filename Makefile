@@ -1,4 +1,4 @@
-.PHONY: unit_test demo gcd_demo test bench all clean
+.PHONY: unit_test demo gcd_demo test bench tdsc_dry_run all clean
 
 unit_test:
 	PYTHONPATH=. pytest tests/
@@ -18,6 +18,13 @@ test:
 bench:
 	PYTHONPATH=. python3 bench/sev_snp_benchmark.py
 	PYTHONPATH=. python3 bench/measure_enforcement.py
+
+# Offline dry run of the TDSC harness (mock backend: NOT paper findings).
+# Plot step is optional ('-'): it needs a working matplotlib.
+tdsc_dry_run:
+	PYTHONPATH=. python3 bench/datasets/make_datasets.py
+	PYTHONPATH=. python3 bench/tdsc_eval_harness.py --backend mock --out bench/output/tdsc_mock
+	-PYTHONPATH=. python3 bench/plot_tdsc_figures.py --in bench/output/tdsc_mock/raw_eval.csv
 
 all: unit_test demo gcd_demo test bench
 

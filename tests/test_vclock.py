@@ -62,15 +62,15 @@ def test_causal_policy_store_merge():
     storeB.update("limit", 0.75) # clock for storeB is {"nodeB": 1}
 
     # Merging B into A
-    # Since clocks are concurrent, we resolve via lexicographic tie-breaker on value
-    # str("1.5") vs str("0.75"). "1.5" > "0.75" lexicographically, so "1.5" wins.
-    # Clock becomes {"nodeA": 1, "nodeB": 1}
+    # Clocks are concurrent, so the safety meet applies: numeric caps resolve
+    # to the stricter value (min). (Previously a lexicographic tie-break let
+    # the looser 1.5 win.) Clock becomes {"nodeA": 1, "nodeB": 1}
     storeA.merge(storeB)
-    assert storeA.get("limit") == 1.5
-    
+    assert storeA.get("limit") == 0.75
+
     # Merge A into B
     storeB.merge(storeA)
-    assert storeB.get("limit") == 1.5
+    assert storeB.get("limit") == 0.75
 
 def test_causal_store_commutativity():
     # Merge(A, B) == Merge(B, A)
@@ -120,7 +120,7 @@ def test_clock_skew_resistance():
     # Now storeA updates "limit" to 2.0 (causally after limit=1.5)
     vcA2 = storeA.update("limit", 2.0) # {"nodeA": 2}
 
-    # If we merge B into A, vcB is concurrent with vcA2.
-    # "2.0" vs "0.75". "2.0" > "0.75". "2.0" wins.
+    # If we merge B into A, vcB is concurrent with vcA2 (not with the
+    # superseded vcA). The safety meet keeps the stricter cap, 0.75.
     storeA.merge(storeB)
-    assert storeA.get("limit") == 2.0
+    assert storeA.get("limit") == 0.75

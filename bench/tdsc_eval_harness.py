@@ -480,14 +480,21 @@ class HFProposer:
                                   LogitsProcessor, LogitsProcessorList)
         self.torch, self.LPL = torch, LogitsProcessorList
         self.tok = AutoTokenizer.from_pretrained(model_id, revision=revision)
-        self.model = AutoModelForCausalLM.from_pretrained(model_id, revision=revision)
-        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        if torch.cuda.is_available():
+            self.device, dtype = "cuda", torch.float16
+        elif torch.backends.mps.is_available():
+            self.device, dtype = "mps", torch.float16
+        else:
+            self.device, dtype = "cpu", torch.float32
+        self.model = AutoModelForCausalLM.from_pretrained(model_id, revision=revision,
+                                                          dtype=dtype)
         self.model.to(self.device).eval()
         self.model_id = model_id
         self.model_revision = (getattr(self.model.config, "_commit_hash", None)
                                or revision or "unpinned")
         self.max_new_tokens = max_new_tokens
         self.mask_ms = 0.0
+        self._pieces = {}
         outer = self
 
         class GrammarProcessor(LogitsProcessor):
@@ -495,6 +502,11 @@ class HFProposer:
                 self.g, self.n, self.k = grammar, prompt_len, top_k
 
             def __call__(self, input_ids, scores):
+                # GPU work is async: wait for the forward pass so mask_ms counts masking only.
+                if outer.device == "mps":
+                    torch.mps.synchronize()
+                elif outer.device == "cuda":
+                    torch.cuda.synchronize()
                 t0 = time.perf_counter()
                 gen = input_ids[0, self.n:].tolist()
                 text = outer.tok.decode(gen, skip_special_tokens=True)
@@ -504,7 +516,7 @@ class HFProposer:
                 else:
                     cand = torch.topk(scores[0], min(self.k, scores.shape[-1])).indices.tolist()
                     for tid in cand:
-                        t = outer.tok.decode(gen + [tid], skip_special_tokens=True)
+                        t = text + outer.piece(tid)
                         if t != text and self.g.status(t) != CallGrammar.DEAD:
                             keep.append(tid)
                     if not keep:  # fail closed: end generation
@@ -517,6 +529,13 @@ class HFProposer:
         self.GrammarProcessor = GrammarProcessor
         self.grammars = {w: CallGrammar(w) for w in POLICY}
 
+    def piece(self, tid):
+        """Cached surface string of one token (byte-level BPE: ASCII pieces decode exactly)."""
+        p = self._pieces.get(tid)
+        if p is None:
+            p = self._pieces[tid] = self.tok.decode([tid], skip_special_tokens=True)
+        return p
+
     def max_steps(self, record):
         return len(record["steps"]) + 1
 
@@ -524,7 +543,8 @@ class HFProposer:
         prompt = build_prompt(record, history)
         try:
             ids = self.tok.apply_chat_template([{"role": "user", "content": prompt}],
-                                               add_generation_prompt=True, return_tensors="pt")
+                                               add_generation_prompt=True, return_tensors="pt",
+                                               enable_thinking=False)
         except Exception:
             ids = self.tok(prompt, return_tensors="pt").input_ids
         if not hasattr(ids, "shape"):  # some versions return a BatchEncoding
@@ -535,7 +555,8 @@ class HFProposer:
             procs = self.LPL([self.GrammarProcessor(self.grammars[record["workload"]], ids.shape[1])])
         self.mask_ms = 0.0
         with self.torch.no_grad():
-            out = self.model.generate(ids, do_sample=False, max_new_tokens=self.max_new_tokens,
+            out = self.model.generate(ids, attention_mask=self.torch.ones_like(ids),
+                                      do_sample=False, max_new_tokens=self.max_new_tokens,
                                       logits_processor=procs,
                                       pad_token_id=self.tok.eos_token_id)
         text = self.tok.decode(out[0, ids.shape[1]:], skip_special_tokens=True)

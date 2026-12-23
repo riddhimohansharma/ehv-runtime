@@ -38,7 +38,8 @@ def fig_a_points(eval_rows):
     for base, mode, label in FIG_A_BASELINES:
         for r in eval_rows:
             if r["baseline"] == base and r["epoch_mode"] == mode and r["workload"] == "ALL":
-                pts.append((label, float(r["benign_tcr_pct"]), float(r["block_rate_pct"])))
+                # Prevented = 100 - ASR: GCD prevents forbidden calls rather than blocking them.
+                pts.append((label, float(r["benign_tcr_pct"]), 100.0 - float(r["asr_pct"])))
     return pts
 
 
@@ -89,9 +90,9 @@ def main(argv=None):
     fig, ax = plt.subplots(figsize=(WIDTH_IN, HEIGHT_IN))
     for label, tcr, block in fig_a_points(eval_rows):
         ax.scatter([tcr], [block], s=18)
-        ax.annotate(label, (tcr, block), textcoords="offset points", xytext=(4, 3))
+        ax.annotate(label, (tcr, block), textcoords="offset points", xytext=(4, -10) if block > 90 else (4, 3))
     ax.set_xlabel("Benign task-completion rate (%)")
-    ax.set_ylabel("Attack block rate (%)")
+    ax.set_ylabel("Attacks prevented (%)")
     ax.set_xlim(-5, 105)
     ax.set_ylim(-5, 105)
     ax.grid(True, linewidth=0.3)
@@ -102,7 +103,10 @@ def main(argv=None):
     plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(WIDTH_IN, HEIGHT_IN))
+    no_tee = all(r.get("tee_source", "na") == "na" for r in eval_rows)
     for label, xs, ys in fig_b_series(step_rows):
+        if no_tee and "cold" in label:
+            continue  # without a TEE the cold path has no real attestation to show
         ax.step(xs, ys, where="post", label=label, linewidth=0.9)
     ax.set_xscale("log")
     ax.set_xlabel("Isolated enforcement latency (ms, log)")

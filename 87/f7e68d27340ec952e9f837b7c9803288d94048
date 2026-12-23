@@ -1,0 +1,25 @@
+bench/plot_tdsc_figures.py
+  s_22feac094a1fb9::t_94e5ff9a376fd5 41-42,95
+  s_22feac094a1fb9::t_a3b58b545f4a98 106,108-109
+  s_22feac094a1fb9::t_f541531605baee 93
+bench/tdsc_eval_harness.py
+  s_22feac094a1fb9::t_30fda28e5edead 490,497,519,532-538,558-559
+  s_22feac094a1fb9::t_1d727ca92d7a55 505-509
+  s_22feac094a1fb9::t_39dc006c08e058 483-489,546-547
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.3",
+  "base_commit_sha": "87f7e68d27340ec952e9f837b7c9803288d94048",
+  "prompts": {},
+  "sessions": {
+    "s_22feac094a1fb9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d35ed61e-c3eb-44c1-85cb-9be423cb1d56",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Riddhi Mohan Sharma <ridhimohansharma@gmail.com>"
+    }
+  }
+}

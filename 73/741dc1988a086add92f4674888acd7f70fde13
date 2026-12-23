@@ -1,0 +1,19 @@
+.gitignore
+  s_22feac094a1fb9::t_dfb268f328ecbc 16-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.3",
+  "base_commit_sha": "73741dc1988a086add92f4674888acd7f70fde13",
+  "prompts": {},
+  "sessions": {
+    "s_22feac094a1fb9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d35ed61e-c3eb-44c1-85cb-9be423cb1d56",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Riddhi Mohan Sharma <ridhimohansharma@gmail.com>"
+    }
+  }
+}

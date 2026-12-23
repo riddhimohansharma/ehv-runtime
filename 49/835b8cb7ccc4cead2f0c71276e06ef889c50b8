@@ -1,0 +1,37 @@
+tlc/EHV_mut_rollback.log
+  s_22feac094a1fb9::t_6c58f17079514b 1-71
+LIMITATIONS.md
+  s_22feac094a1fb9::t_238c3a0c30485a 18
+REPORT.md
+  s_22feac094a1fb9::t_238c3a0c30485a 58
+docs/ARCHITECTURE.md
+  s_22feac094a1fb9::t_238c3a0c30485a 24
+tlc/EHV_mut_nobinding.log
+  s_22feac094a1fb9::t_6c58f17079514b 1-81
+tlc/EHV_mut_noepoch.log
+  s_22feac094a1fb9::t_6c58f17079514b 1-81
+tlc/EHV_mut_nopolicy.log
+  s_22feac094a1fb9::t_6c58f17079514b 1-81
+.gitignore
+  s_22feac094a1fb9::t_238c3a0c30485a 15
+README.md
+  s_22feac094a1fb9::t_238c3a0c30485a 54,123,167
+tlc/EHV.log
+  s_22feac094a1fb9::t_6c58f17079514b 1-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.3",
+  "base_commit_sha": "49835b8cb7ccc4cead2f0c71276e06ef889c50b8",
+  "prompts": {},
+  "sessions": {
+    "s_22feac094a1fb9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d35ed61e-c3eb-44c1-85cb-9be423cb1d56",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Riddhi Mohan Sharma <ridhimohansharma@gmail.com>"
+    }
+  }
+}

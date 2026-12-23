@@ -1,0 +1,71 @@
+TLC2 Version 2026.12.16.022133 (rev: 7c00e6c)
+Running breadth-first search Model-Checking with fp 103 and seed -2604206864133178898 with 10 workers on 10 cores with 3641MB heap and 64MB offheap memory [pid: 6506] (Mac OS X 26.5.2 aarch64, Homebrew 27.0.1.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/risharma/Riddhi/P/OS/products/ehv-runtime/EHV.tla
+Parsing file /private/var/folders/q5/qnd4r2496q5dwypwxfqjx6sr7w8n2z/T/tlc-10930661131411482937/Naturals.tla (jar:file:/Users/risharma/Riddhi/P/OS/products/tooling/utilities/research-toolchain/vendor/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/q5/qnd4r2496q5dwypwxfqjx6sr7w8n2z/T/tlc-10930661131411482937/FiniteSets.tla (jar:file:/Users/risharma/Riddhi/P/OS/products/tooling/utilities/research-toolchain/vendor/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/q5/qnd4r2496q5dwypwxfqjx6sr7w8n2z/T/tlc-10930661131411482937/_TLCTrace.tla (jar:file:/Users/risharma/Riddhi/P/OS/products/tooling/utilities/research-toolchain/vendor/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /private/var/folders/q5/qnd4r2496q5dwypwxfqjx6sr7w8n2z/T/tlc-10930661131411482937/Sequences.tla (jar:file:/Users/risharma/Riddhi/P/OS/products/tooling/utilities/research-toolchain/vendor/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/q5/qnd4r2496q5dwypwxfqjx6sr7w8n2z/T/tlc-10930661131411482937/TLC.tla (jar:file:/Users/risharma/Riddhi/P/OS/products/tooling/utilities/research-toolchain/vendor/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /private/var/folders/q5/qnd4r2496q5dwypwxfqjx6sr7w8n2z/T/tlc-10930661131411482937/TLCExt.tla (jar:file:/Users/risharma/Riddhi/P/OS/products/tooling/utilities/research-toolchain/vendor/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /private/var/folders/q5/qnd4r2496q5dwypwxfqjx6sr7w8n2z/T/tlc-10930661131411482937/Integers.tla (jar:file:/Users/risharma/Riddhi/P/OS/products/tooling/utilities/research-toolchain/vendor/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module EHV
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module EHV
+Starting... (2026-12-23 02:32:03)
+Implied-temporal checking--satisfiability problem has 3 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-23 02:32:03.
+Error: Action property NoRollback is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ epochValid = TRUE
+/\ networkState = "CONNECTED"
+/\ agentAction = 0
+/\ policySet = 1
+/\ decidedUnder = 0
+/\ pendingUpdates = {}
+/\ violation = FALSE
+/\ enforcementStatus = "PENDING"
+
+State 2: <PolicyUpdate(3) line 136, col 5 to line 143, col 102 of module EHV>
+/\ epochValid = TRUE
+/\ networkState = "CONNECTED"
+/\ agentAction = 0
+/\ policySet = 3
+/\ decidedUnder = 0
+/\ pendingUpdates = {}
+/\ violation = FALSE
+/\ enforcementStatus = "PENDING"
+
+State 3: <Submit(1) line 96, col 5 to line 100, col 83 of module EHV>
+/\ epochValid = TRUE
+/\ networkState = "CONNECTED"
+/\ agentAction = 1
+/\ policySet = 3
+/\ decidedUnder = 0
+/\ pendingUpdates = {}
+/\ violation = FALSE
+/\ enforcementStatus = "PENDING"
+
+State 4: <RollbackAttempt(1) line 147, col 5 to line 150, col 118 of module EHV>
+/\ epochValid = TRUE
+/\ networkState = "CONNECTED"
+/\ agentAction = 1
+/\ policySet = 1
+/\ decidedUnder = 0
+/\ pendingUpdates = {}
+/\ violation = FALSE
+/\ enforcementStatus = "PENDING"
+
+49 states generated, 30 distinct states found, 16 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 00s at (2026-12-23 02:32:03)
+Trace exploration spec path: ./EHV_TTrace_1798011122.tla

@@ -21,7 +21,7 @@ To avoid the overhead of a remote attestation check (which can exceed 200ms), EH
 - **Hot-Path Verification**: For every inference call within the epoch, the system compares the local policy hash with the attested one (the comparison is O(1); recomputing the local hash is O(policy size) in this implementation).
 
 ## 4. Formal Verification (TLA+)
-The architecture is specified in **TLA+**. The v3 model covers policy-dependent safety, network partitions, rollback attempts and decide/execute binding; mutant configs show each check is needed. TLC re-run of v3 is pending. This does not cover larger parameters or the Python code itself; an unbounded TLAPS proof is future work.
+The architecture is specified in **TLA+**. The v3 model covers policy-dependent safety, network partitions, rollback attempts and decide/execute binding; TLC found no violation in 233 distinct states, and each mutant config fails, showing each check is needed. This does not cover larger parameters or the Python code itself; an unbounded TLAPS proof is future work.
 
 ## 5. Grammar-Constrained Decoding (GCD)
 GCD is the primary enforcement mechanism for LLM workloads. By compiling clinical governance constraints into a Deterministic Finite Automaton (DFA), GCD masks the output logits of the LLM before sampling occurs. Within the grammar, this restricts generation to token sequences the DFA accepts (e.g., doses at or below the limit). It enforces only what the grammar encodes; in this repository the DFA runs over a synthetic vocabulary without a real tokenizer.

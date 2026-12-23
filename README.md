@@ -51,7 +51,7 @@ Healthcare Informatics | Columbia University EPM
 
 The EHV safety property is specified in TLA+ and checked with TLC on a small, bounded configuration:
 - **Specification File**: [`EHV.tla`](EHV.tla) (and [`EHV.cfg`](EHV.cfg))
-- **Model Checking**: TLA+ v3 model (`EHV.tla`, `EHV.cfg`: `MaxPolicyVersion = 3`, `MaxDose = 3`) with policy-dependent safety, decide/execute binding, rollback attempts, and four mutant configs (`EHV_mut_*.cfg`) that each disable one check. TLC re-run pending (the earlier v2 run: 324 distinct states, no violation, but its invariant did not depend on policy).
+- **Model Checking**: TLC 2026.12.16 on `EHV.cfg` (`MaxPolicyVersion = 3`, `MaxDose = 3`): 855 states generated, 233 distinct, depth 8, no violation. Each of the four mutant configs (`EHV_mut_*.cfg`) violates its property, so the invariant is not vacuous. Logs: `tlc/`.
 - **Safety Invariant**: Within that bounded model, no action in `UnsafeActions` reaches `PERMIT` under any interleaving of the modelled actions (submit, enforce, policy update, partition, recovery, epoch refresh). This is a result about the model under its stated trust assumptions (correct TEE, attestation and PEP), not about the Python code: there is no refinement mapping from `EHV.tla` to `ehv/`, and an unbounded proof (TLAPS) is future work.
 
 ---
@@ -120,7 +120,7 @@ Simulated latency and throughput profiles (Gaussian draws around hand-set per-st
 - [x] **Enforcement Pattern**: Decorator-based PEP + Causal CRDT Policy Store.
 - [x] **Grammar-Constrained Decoding (GCD)**: Token-level logits masking DFA engine.
 - [x] **OSCAL GBOM Export**: NIST OSCAL v1.1.2 compliance-as-code schema.
-- [x] **Formal Verification**: TLA+ specification for bounded TLC checking, with mutation configs (TLC re-run of v3 pending). Unbounded TLAPS proof: future work.
+- [x] **Formal Verification**: TLA+ specification, TLC-checked on a bounded configuration; four mutants each fail as expected. Unbounded TLAPS proof: future work.
 - [ ] **Hardware Root**: Integration with physical Intel TDX / AMD SEV-SNP (`--mode live-snp` benchmark written, not yet run on hardware).
 - [x] **LLM/API Integration**: PEP wrapping Anthropic API tool calls (example runs against a scripted mock client unless the SDK and an API key are present).
 
@@ -164,7 +164,7 @@ What each component actually is in this repository. **Implemented** = working co
 | Workload identity (SPIFFE / SVID) | [`ehv/identity/workload.py`](ehv/identity/workload.py) | Stubbed | Dataclass + in-memory revocation set; no X.509/JWT SVIDs, no SPIRE agent; not wired into the engine. |
 | GBOM audit log | [`ehv/compiler/gbom.py`](ehv/compiler/gbom.py) | Implemented | Linear SHA-256 hash chain with `verify_chain()`. |
 | OSCAL export | [`ehv/compiler/gbom.py`](ehv/compiler/gbom.py) | Implemented | OSCAL-shaped JSON; not validated against the NIST OSCAL schema. |
-| TLA+ model | [`EHV.tla`](EHV.tla), [`EHV.cfg`](EHV.cfg) | Implemented | Bounded TLC check only; v3 model + 4 mutants, TLC re-run pending. No refinement mapping to `ehv/`; no TLAPS proof. |
+| TLA+ model | [`EHV.tla`](EHV.tla), [`EHV.cfg`](EHV.cfg) | Implemented | Bounded TLC check only (233 distinct states, no violation; 4 mutants fail). No refinement mapping to `ehv/`; no TLAPS proof. |
 | PEP overhead benchmark | [`bench/measure_enforcement.py`](bench/measure_enforcement.py) | Implemented | Measured on a laptop CPU (macOS aarch64), simulated-TEE latency off → `bench/output/actual_enforcement_latency.csv`. |
 | SEV-SNP pipeline benchmark, `--mode simulated` | [`bench/sev_snp_benchmark.py`](bench/sev_snp_benchmark.py) | Simulated | Gaussian draws (seed 7) around hand-set per-stage means → `bench/output/latency_results.csv`, plots. |
 | SEV-SNP benchmark, `--mode live-snp` | [`bench/sev_snp_benchmark.py`](bench/sev_snp_benchmark.py) | Implemented | Not yet run on hardware; no measured SNP results in this repository. |

@@ -55,7 +55,7 @@ Simulated (not measured) latency and throughput profiles across the five scenari
 ![Throughput Projections](bench/output/throughput_plot.png)
 
 ## 🧠 Formal Methods Alignment
-TLA+ v3 model (`EHV.tla`, `EHV.cfg`: `MaxPolicyVersion = 3`, `MaxDose = 3`) with policy-dependent safety, decide/execute binding, rollback attempts, and four mutant configs (`EHV_mut_*.cfg`) that each disable one check. TLC re-run pending (the earlier v2 run: 324 distinct states, no violation, but its invariant did not depend on policy). The "Deny-on-Update" behaviour in Experiment 1 matches the model's `Enforce` action, but there is no refinement mapping between `EHV.tla` and the Python engine, so this is a qualitative match, not a proof about the code. Unbounded (TLAPS) verification is future work.
+TLC 2026.12.16 on `EHV.cfg` (`MaxPolicyVersion = 3`, `MaxDose = 3`): 855 states generated, 233 distinct, depth 8, no violation. Each of the four mutant configs (`EHV_mut_*.cfg`) violates its property, so the invariant is not vacuous. Logs: `tlc/`. The "Deny-on-Update" behaviour in Experiment 1 matches the model's `Enforce` action, but there is no refinement mapping between `EHV.tla` and the Python engine, so this is a qualitative match, not a proof about the code. Unbounded (TLAPS) verification is future work.
 
 ---
 *Riddhi Mohan Sharma*

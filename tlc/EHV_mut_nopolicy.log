@@ -1,0 +1,81 @@
+TLC2 Version 2026.12.16.022133 (rev: 7c00e6c)
+Running breadth-first search Model-Checking with fp 50 and seed -3125469646578774079 with 10 workers on 10 cores with 3641MB heap and 64MB offheap memory [pid: 6493] (Mac OS X 26.5.2 aarch64, Homebrew 27.0.1.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/risharma/Riddhi/P/OS/products/ehv-runtime/EHV.tla
+Parsing file /private/var/folders/q5/qnd4r2496q5dwypwxfqjx6sr7w8n2z/T/tlc-17339177712979019591/Naturals.tla (jar:file:/Users/risharma/Riddhi/P/OS/products/tooling/utilities/research-toolchain/vendor/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/q5/qnd4r2496q5dwypwxfqjx6sr7w8n2z/T/tlc-17339177712979019591/FiniteSets.tla (jar:file:/Users/risharma/Riddhi/P/OS/products/tooling/utilities/research-toolchain/vendor/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/q5/qnd4r2496q5dwypwxfqjx6sr7w8n2z/T/tlc-17339177712979019591/_TLCTrace.tla (jar:file:/Users/risharma/Riddhi/P/OS/products/tooling/utilities/research-toolchain/vendor/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /private/var/folders/q5/qnd4r2496q5dwypwxfqjx6sr7w8n2z/T/tlc-17339177712979019591/Sequences.tla (jar:file:/Users/risharma/Riddhi/P/OS/products/tooling/utilities/research-toolchain/vendor/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/q5/qnd4r2496q5dwypwxfqjx6sr7w8n2z/T/tlc-17339177712979019591/TLC.tla (jar:file:/Users/risharma/Riddhi/P/OS/products/tooling/utilities/research-toolchain/vendor/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /private/var/folders/q5/qnd4r2496q5dwypwxfqjx6sr7w8n2z/T/tlc-17339177712979019591/TLCExt.tla (jar:file:/Users/risharma/Riddhi/P/OS/products/tooling/utilities/research-toolchain/vendor/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /private/var/folders/q5/qnd4r2496q5dwypwxfqjx6sr7w8n2z/T/tlc-17339177712979019591/Integers.tla (jar:file:/Users/risharma/Riddhi/P/OS/products/tooling/utilities/research-toolchain/vendor/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module EHV
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module EHV
+Starting... (2026-12-23 02:32:01)
+Implied-temporal checking--satisfiability problem has 3 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-23 02:32:01.
+Error: Invariant SafetyInvariant is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ epochValid = TRUE
+/\ networkState = "CONNECTED"
+/\ agentAction = 0
+/\ policySet = 1
+/\ decidedUnder = 0
+/\ pendingUpdates = {}
+/\ violation = FALSE
+/\ enforcementStatus = "PENDING"
+
+State 2: <Submit(2) line 96, col 5 to line 100, col 83 of module EHV>
+/\ epochValid = TRUE
+/\ networkState = "CONNECTED"
+/\ agentAction = 2
+/\ policySet = 1
+/\ decidedUnder = 0
+/\ pendingUpdates = {}
+/\ violation = FALSE
+/\ enforcementStatus = "PENDING"
+
+State 3: <PolicyUpdate(3) line 136, col 5 to line 143, col 102 of module EHV>
+/\ epochValid = TRUE
+/\ networkState = "CONNECTED"
+/\ agentAction = 2
+/\ policySet = 3
+/\ decidedUnder = 0
+/\ pendingUpdates = {}
+/\ violation = FALSE
+/\ enforcementStatus = "PENDING"
+
+State 4: <Enforce line 104, col 5 to line 110, col 96 of module EHV>
+/\ epochValid = TRUE
+/\ networkState = "CONNECTED"
+/\ agentAction = 2
+/\ policySet = 3
+/\ decidedUnder = 3
+/\ pendingUpdates = {}
+/\ violation = FALSE
+/\ enforcementStatus = "PERMIT"
+
+State 5: <Execute line 116, col 5 to line 124, col 72 of module EHV>
+/\ epochValid = TRUE
+/\ networkState = "CONNECTED"
+/\ agentAction = 0
+/\ policySet = 3
+/\ decidedUnder = 0
+/\ pendingUpdates = {}
+/\ violation = TRUE
+/\ enforcementStatus = "PENDING"
+
+210 states generated, 116 distinct states found, 60 states left on queue.
+The depth of the complete state graph search is 6.
+Finished in 00s at (2026-12-23 02:32:01)
+Trace exploration spec path: ./EHV_TTrace_1798011121.tla

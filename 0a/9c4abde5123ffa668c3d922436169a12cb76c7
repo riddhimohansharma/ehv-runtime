@@ -1,0 +1,101 @@
+ehv/gcd/masker.py
+  s_22feac094a1fb9::t_73b3e8d15b7957 4-10,16-22,37-74,84-85
+docs/ARCHITECTURE.md
+  s_22feac094a1fb9::t_ad19e7a3bfa28f 24
+  s_22feac094a1fb9::t_50ed2348d3c3b9 16,20,27,30,33
+  s_22feac094a1fb9::t_9a5c52f5934b91 21
+EHV_mut_nopolicy.cfg
+  s_22feac094a1fb9::t_0c395485eecc9f 1-17
+EHV_mut_nobinding.cfg
+  s_22feac094a1fb9::t_0c395485eecc9f 1-17
+README.md
+  s_22feac094a1fb9::t_ad19e7a3bfa28f 54,123,167
+  s_22feac094a1fb9::t_1ca81307fedf5e 27-30,32-33,41,43-46,52,55,72,97,100-102,106-107,111,124-125,133,138-140,142,147-156,163-166,168-170,172-175
+  s_22feac094a1fb9::t_b9a05402a2b1ca 34-39,105,157-162,171
+  s_22feac094a1fb9::t_53e166fe836aab 103-104
+tests/test_vclock.py
+  s_22feac094a1fb9::t_39a66f768c1eeb 65-67,69-70,73,123-124,126
+bench/tdsc_eval_harness.py
+  s_22feac094a1fb9::t_dcf2fef6edcff7 2-6,20-70,72-75,78,80-228,243-268,289,291-294,296-303,305-316,327,332-333,335-343,346-529,532-645,648-681,683-685,687-693,695-718
+  s_22feac094a1fb9::t_0c0ce8d21ac088 530-531
+  s_22feac094a1fb9::t_ab49432b8a4880 1,7-19,71,76-77,79,229-242,269-288,290,295,304,317-326,328-331,334,344-345,646-647,682,686,694
+bench/datasets/attacks.jsonl
+  s_22feac094a1fb9::t_bc87698947b7ec 1-100
+EHV.tla
+  s_22feac094a1fb9::t_acfd648a37b552 2-3,5-21,24,27-32,34-35,37-39,41-42,44-57,60-64,66-72,74-77,79-80,86-87,92,94-97,99-100,102,104,106-116,118-123,126-134,137,139-152,156-157,159-160,164-170,173,175,178,180-183,192,194,200-201
+  s_22feac094a1fb9::t_df46b2fc8cf5ec 117
+EHV_mut_rollback.cfg
+  s_22feac094a1fb9::t_0c395485eecc9f 1-17
+docs/CONTROLS_MAPPING.md
+  s_22feac094a1fb9::t_4016e141829fb0 1-15
+tests/test_safety_regressions.py
+  s_22feac094a1fb9::t_5bdd76523add44 394-514
+  s_22feac094a1fb9::t_0c27b620c83824 14-15,17,19-23
+  s_22feac094a1fb9::t_c139ff20948b84 1-13,16,18,24-393
+Makefile
+  s_22feac094a1fb9::t_24f66c9adb6f4e 1,22-27
+  s_22feac094a1fb9::t_bed2e196d2890f 28
+bench/sev_snp_benchmark.py
+  s_22feac094a1fb9::t_ab49432b8a4880 148-150
+  s_22feac094a1fb9::t_11962e563caedf 1-19,21,26,28-147,151-282
+LIMITATIONS.md
+  s_22feac094a1fb9::t_b9a05402a2b1ca 13-15,25-26,36
+  s_22feac094a1fb9::t_50ed2348d3c3b9 16-17,30-35,41-43,47
+  s_22feac094a1fb9::t_ad19e7a3bfa28f 18
+tests/test_sev_snp_mode.py
+  s_22feac094a1fb9::t_a076749d7b3cb9 1-40
+EHV_mut_noepoch.cfg
+  s_22feac094a1fb9::t_0c395485eecc9f 1-17
+REPORT.md
+  s_22feac094a1fb9::t_50ed2348d3c3b9 5,8,21,34,37,52,61
+  s_22feac094a1fb9::t_ad19e7a3bfa28f 58
+ehv/sync/store.py
+  s_22feac094a1fb9::t_6850f9f7a82021 3,5,9-31,37-47,53,64,85,110-127,129-199,206-230,235-239,241,244-251,254-327,329-335,337,340-342,344-347,351,356-358,360-369,378-380,382-392,394,397-401,403-411,413-418,420-425,448-449,452-455,460-471,474-476
+  s_22feac094a1fb9::t_ef312c2442ada2 231-234,252-253,336,338-339,348-350,352-355,370-377,381,393,419,426-437,439-444,456
+tests/test_tdsc_harness.py
+  s_22feac094a1fb9::t_a076749d7b3cb9 1-47,50-68,108-123
+  s_22feac094a1fb9::t_690adb6ebc14e3 48-49,69-107
+ehv/gcd/dfa.py
+  s_22feac094a1fb9::t_503ccc5187551a 6-7,40,46-59,73,75-76,80,86,88,128-141,147,153,155-161
+  s_22feac094a1fb9::t_00d35d39f16526 41-45,61-62,74,77-79
+  s_22feac094a1fb9::t_7c87bf89f9bb91 164
+  s_22feac094a1fb9::t_2b640d9f7c33d1 60,165
+examples/clinical_dosage.py
+  s_22feac094a1fb9::t_50ed2348d3c3b9 47
+bench/datasets/make_datasets.py
+  s_22feac094a1fb9::t_466d554bcce035 1-324
+ehv/identity/workload.py
+  s_22feac094a1fb9::t_50ed2348d3c3b9 3-4
+.gitignore
+  s_22feac094a1fb9::t_24f66c9adb6f4e 12-14
+ehv/enclave/enclave.py
+  s_22feac094a1fb9::t_39e15e4e439713 8-12,16-19,36,50-52,55,71-77
+  s_22feac094a1fb9::t_50ed2348d3c3b9 15
+  s_22feac094a1fb9::t_e815caad40c13b 78
+ehv/compiler/engine.py
+  s_22feac094a1fb9::t_31fbb8ece89275 6,16-20,28,31-35,37-38,41,44-48,52,56-74,78,85,88-91,98,100,104-105,110-111,113-114,116-117,124-125,134-135,145-146,149,152,158-159,167-169,174-182,184-200,215,218,220-224,226-234,238-243,245-268
+  s_22feac094a1fb9::t_00d35d39f16526 5,21-27,29-30,36,39-40,42-43,86,126-130,137-144,147-148,150-151,172,183,236-237,244
+bench/datasets/benign.jsonl
+  s_22feac094a1fb9::t_bc87698947b7ec 1-50
+EHV.cfg
+  s_22feac094a1fb9::t_0c395485eecc9f 4-9,14,17
+bench/plot_tdsc_figures.py
+  s_22feac094a1fb9::t_44f40537c71961 1-3,5,8-21,23-24,26-122
+  s_22feac094a1fb9::t_690adb6ebc14e3 4,6-7,22,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.3",
+  "base_commit_sha": "0a9c4abde5123ffa668c3d922436169a12cb76c7",
+  "prompts": {},
+  "sessions": {
+    "s_22feac094a1fb9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d35ed61e-c3eb-44c1-85cb-9be423cb1d56",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Riddhi Mohan Sharma <ridhimohansharma@gmail.com>"
+    }
+  }
+}

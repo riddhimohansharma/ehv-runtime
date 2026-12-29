@@ -1,34 +1,45 @@
-# Ethical Hyper-Velocity (EHV)
+# Ethical Hyper-Velocity (EHV) Runtime
 
-> Governance as a property of the running system, not a record made afterwards.
+[![preprint](https://img.shields.io/badge/preprint-arXiv:2605.17909_%5Bcs.AI%5D-B31B1B.svg)](https://arxiv.org/abs/2605.17909)
+
+> A Hardware-Rooted Zero-Trust Runtime Enforcement Architecture for Agentic AI Systems
 
 **Author:** Riddhi Mohan Sharma, Independent Researcher · [riddhimohan.com](https://www.riddhimohan.com)
-**Paper:** [arXiv:2605.17909](https://arxiv.org/abs/2605.17909)
 
-## The problem
-AI agents act in seconds. The policies that govern them are often checked weeks later, in an audit. EHV calls the gap between a policy change and its enforcement **Governance Latency**.
+> **This page shows the project as of October 2026.** Figures below are simulated projections or design targets, not measurements. The code, specifications, and data are proprietary and are not published here.
 
-Zero trust asks *who* is acting. For autonomous agents that is not enough: a trusted agent can still take a forbidden action, or follow a rule that has already changed.
+## Paper
+"Ethical Hyper-Velocity (EHV): A Hardware-Rooted Zero-Trust Runtime Enforcement Architecture for Agentic AI Systems"
 
-## The idea
-EHV asks two more questions before an agent acts: *is this action allowed*, and *is the policy behind that answer still current?* It is a hardware-rooted architecture that brings four ideas together:
+- arXiv: [2605.17909](https://arxiv.org/abs/2605.17909) · DOI: [10.48550/arXiv.2605.17909](https://doi.org/10.48550/arXiv.2605.17909)
 
-1. **Constrained generation:** the agent is steered away from forbidden actions while it writes them.
-2. **Policy synchronization:** policy changes reach every running agent without a central bottleneck.
-3. **Attested policy epochs:** permission to act is time-limited and rooted in hardware. When it cannot be renewed, the agent stops.
-4. **Formal verification:** the safety rules are checked in a mathematical model of limited size.
+## Key contributions
+- **SMFD, Sub-millisecond Formal Constraints** *(design target)*: Governance Latency (GL) approaches zero, bounded by the overhead of attestation in a trusted execution environment (TEE)
+- **Policy Enforcement Invariant**: G(a,C) ∈ {PERMIT, DENY, ESCALATE}, rooted in hardware attestation
+- **CRDT Causal Sync**: a causal policy store with vector clocks, to resist clock-skew attacks
+- **Grammar-Constrained Decoding (GCD)**: masks forbidden actions at the token level, before execution
+- **Tiered FSDM**: a fail-safe degraded mode across three clinical severity tiers (aligned with NIST SP 800-53 SI-17)
+- **Velocity-Ethics Co-Production** *(hypothesis)*: ∂V/∂I ≥ 0, so better governance need not slow delivery
 
-Each decision also leaves a record that names the policy behind it.
-
-## Early projections (May 2026)
-These graphs come from the first prototype. They are **simulated design projections, not measurements**.
+## Visual performance projections
+**Simulated** latency and throughput profiles for AMD SEV-SNP, from May 2026. These are not measurements.
 
 ![Simulated latency per decision for five scenarios, between about 0.67 and 0.80 ms](images/latency-simulated.png)
 
 ![Simulated throughput for five scenarios, between about 1,250 and 1,500 tokens per second](images/throughput-simulated.png)
 
-## Status
-EHV is a research prototype. It was first released on 10 May 2026 and described on arXiv on 18 and 31 May 2026. This repository was re-created on 29 December 2026 as an overview. The implementation, specifications, and evaluation data are not published here.
+## GL reduction model
+Modeled values and design targets, not measurements.
+
+| Architecture | GL | Modeled reduction |
+|---|---|---|
+| ISO 42001 PDCA | ~2×10⁹ ms | Baseline |
+| NIST AI RMF | ~3×10⁸ ms | ~85% |
+| EHV Transitional | <60,000 ms | ~99.997% |
+| EHV Full (target) | O(1) bounded | ~100% |
+
+## About this repository
+EHV was first released on 10 May 2026 and described on arXiv on 18 and 31 May 2026. This repository was re-created on 29 December 2026 to show the project without its code.
 
 ## Citation
 See [CITATION.cff](CITATION.cff), or:

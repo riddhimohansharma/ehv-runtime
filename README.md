@@ -20,6 +20,13 @@ EHV asks two more questions before an agent acts: *is this action allowed*, and 
 
 Each decision also leaves a record that names the policy behind it.
 
+## Early projections (May 2026)
+These graphs come from the first prototype. They are **simulated design projections, not measurements**.
+
+![Simulated latency per decision for five scenarios, between about 0.67 and 0.80 ms](images/latency-simulated.png)
+
+![Simulated throughput for five scenarios, between about 1,250 and 1,500 tokens per second](images/throughput-simulated.png)
+
 ## Status
 EHV is a research prototype. It was first released on 10 May 2026 and described on arXiv on 18 and 31 May 2026. This repository was re-created on 29 December 2026 as an overview. The implementation, specifications, and evaluation data are not published here.
 
